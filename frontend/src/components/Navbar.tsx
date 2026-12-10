@@ -1,27 +1,25 @@
 import React from 'react';
-import { Sparkles, Cpu } from 'lucide-react';
 
-export const Navbar: React.FC = () => {
+interface NavbarProps {
+  onReset?: () => void;
+  showReset?: boolean;
+}
+
+export const Navbar: React.FC<NavbarProps> = ({ onReset, showReset = false }) => {
   return (
-    <header className="flex items-center justify-between px-6 py-4 mt-4 bg-zinc-950/80 backdrop-blur-xl border border-zinc-800 rounded-2xl shadow-lg">
-      <div className="flex items-center gap-3.5">
-        <div className="w-10 h-10 rounded-xl bg-white text-black flex items-center justify-center shadow-md">
-          <Sparkles className="w-5 h-5" />
-        </div>
-        <div>
-          <h1 className="text-xl font-normal tracking-tight text-white leading-tight">
-            Resume AI <span className="text-zinc-400">Strategist</span>
-          </h1>
-          <p className="text-xs font-normal text-zinc-400">ATS Reality Check & Career Roadmapper</p>
-        </div>
-      </div>
-
-      <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900 border border-zinc-700 text-xs font-normal text-zinc-300">
-        <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-        <Cpu className="w-4 h-4 text-zinc-400" />
-        <span>Ollama Qwen 2.5 Active</span>
+    <header className="w-full border-b border-rule bg-canvas/90 backdrop-blur-sm sticky top-0 z-30">
+      <div className="w-full max-w-[94vw] lg:max-w-[92vw] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={onReset}
+          disabled={!showReset}
+          className={`flex items-baseline gap-2.5 text-left ${showReset ? 'cursor-pointer' : 'cursor-default'}`}
+        >
+          <span className="font-display text-xl sm:text-2xl font-medium tracking-[-0.02em] text-ink">
+            Resumetrics
+          </span>
+        </button>
       </div>
     </header>
   );
 };
-

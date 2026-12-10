@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Lenis from 'lenis';
+import { Navbar } from './components/Navbar';
 import { FileUpload } from './components/FileUpload';
 import { LoadingState } from './components/LoadingState';
 import { AnalysisDashboard } from './components/AnalysisDashboard';
@@ -11,6 +13,30 @@ function App() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [pendingResult, setPendingResult] = useState<AnalyzeResponse | null>(null);
   const [analysisResult, setAnalysisResult] = useState<AnalyzeResponse | null>(null);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReducedMotion) return;
+
+    const lenis = new Lenis({
+      duration: 1.1,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      touchMultiplier: 1.2,
+    });
+
+    let rafId = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+    };
+  }, []);
 
   const handleAnalyzeFile = async (file: File) => {
     setIsLoading(true);
@@ -28,7 +54,7 @@ function App() {
       if (err instanceof Error) {
         setErrorMessage(err.message);
       } else {
-        setErrorMessage('An unknown error occurred while connecting to the server.');
+        setErrorMessage('Could not connect to the analysis server. Check that the backend is running.');
       }
     }
   };
@@ -62,8 +88,13 @@ function App() {
   };
 
   return (
-    <div className="w-full max-w-[94vw] 2xl:max-w-[92vw] mx-auto px-4 sm:px-6 2xl:px-8 py-2 sm:py-3 flex flex-col min-h-screen font-sans animate-page-fade-in">
-      <main className={`w-full flex-1 flex flex-col ${isLoading ? 'items-center justify-center min-h-[85vh]' : ''} animate-fade-in`}>
+    <div className="min-h-screen flex flex-col bg-canvas text-ink font-sans">
+      <Navbar
+        onReset={handleReset}
+        showReset={Boolean(analysisResult) && !isLoading}
+      />
+
+      <main className={`w-full flex-1 flex flex-col ${isLoading ? 'items-center justify-center' : ''}`}>
         {isLoading ? (
           <LoadingState
             isApiDone={isApiDone}
@@ -89,4 +120,3 @@ function App() {
 }
 
 export default App;
-

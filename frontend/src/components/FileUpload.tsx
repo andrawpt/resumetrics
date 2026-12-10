@@ -1,8 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { UploadCloud, FileText, X, AlertCircle, PlayCircle, ShieldCheck, Zap, ArrowRight } from 'lucide-react';
-import { FanCards } from './FanCards';
+import { Upload, FileText, X, AlertCircle } from 'lucide-react';
 import { FaqSection } from './FaqSection';
-import { ScrollReveal } from './ScrollReveal';
 
 interface FileUploadProps {
   onAnalyzeFile: (file: File) => void;
@@ -20,24 +18,22 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
-  const [isRemoving, setIsRemoving] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const validateAndSetFile = (file: File) => {
-    setIsRemoving(false);
     setValidationError(null);
     const validExtensions = ['.pdf', '.docx', '.txt'];
     const fileNameLower = file.name.toLowerCase();
     const isValidExt = validExtensions.some((ext) => fileNameLower.endsWith(ext));
 
     if (!isValidExt) {
-      setValidationError('Unsupported file format. Please upload PDF, DOCX, or TXT.');
+      setValidationError('Unsupported file format. Upload a PDF, DOCX, or TXT file.');
       setSelectedFile(null);
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setValidationError('File size exceeds maximum limit of 5 MB.');
+      setValidationError('This file exceeds the 5 MB limit. Compress or trim it, then try again.');
       setSelectedFile(null);
       return;
     }
@@ -70,16 +66,11 @@ export const FileUpload: React.FC<FileUploadProps> = ({
   };
 
   const handleRemoveFile = () => {
-    if (isRemoving) return;
-    setIsRemoving(true);
-    setTimeout(() => {
-      setSelectedFile(null);
-      setValidationError(null);
-      setIsRemoving(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    }, 320);
+    setSelectedFile(null);
+    setValidationError(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const formatFileSize = (bytes: number): string => {
@@ -94,214 +85,157 @@ export const FileUpload: React.FC<FileUploadProps> = ({
     }
   };
 
-  const scrollToAnalyze = () => {
-    const el = document.getElementById('analyze-cv');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  };
+  const activeError = validationError || errorMessage;
 
   return (
-    <div className="w-full flex flex-col gap-4 2xl:gap-8 font-normal">
-      <section className="min-h-[calc(100vh-4rem)] flex flex-col justify-center w-full max-w-[96vw] 2xl:max-w-[94vw] mx-auto py-[4vh] sm:py-[5vh]">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 2xl:gap-16 items-center w-full">
-          <div className="lg:col-span-7 flex flex-col items-start text-left gap-4 lg:gap-5 2xl:gap-7">
-            <ScrollReveal direction="up" delay={0} className="w-full">
-              <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] xl:text-[3rem] 2xl:text-[3.75rem] font-normal tracking-tight leading-[1.12] 2xl:leading-[1.1] text-white text-left">
-                Optimize Your Resume for Your <span className="text-zinc-400">Dream Career</span>
-              </h1>
-            </ScrollReveal>
+    <div className="w-full">
+      <section className="w-full max-w-[94vw] lg:max-w-[92vw] mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 sm:pt-14 sm:pb-20 lg:min-h-[calc(100vh-4rem)] lg:flex lg:items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-16 2xl:gap-20 items-center w-full">
+          <div className="lg:col-span-6 flex flex-col items-start text-left">
+            <h1 className="animate-hero-enter stagger-1 font-display text-4xl sm:text-5xl lg:text-[3.25rem] xl:text-[3.5rem] 2xl:text-[4rem] font-medium tracking-[-0.025em] leading-[1.08] text-ink mb-5">
+              See how your resume reads before a recruiter does.
+            </h1>
 
-            <ScrollReveal direction="up" delay={120} className="w-full">
-              <p className="text-sm lg:text-base 2xl:text-xl text-zinc-400 leading-relaxed font-normal text-left max-w-xl lg:max-w-2xl 2xl:max-w-3xl">
-                Upload your resume document to get instant smart AI analysis: role suitability detection,
-                ATS readiness evaluation, industry keyword recommendations, and measurable career guidance.
-              </p>
-            </ScrollReveal>
-
-            <ScrollReveal direction="up" delay={240} className="w-full max-w-lg lg:max-w-xl 2xl:max-w-2xl">
-              <div className="flex flex-row items-center gap-3.5 2xl:gap-4 pt-1 w-full">
-                <button
-                  type="button"
-                  onClick={scrollToAnalyze}
-                  className="relative overflow-hidden group flex-1 inline-flex items-center justify-center gap-2 2xl:gap-3 px-4 sm:px-5 lg:px-6 2xl:px-8 py-2.5 sm:py-3 lg:py-3.5 2xl:py-4 rounded-lg 2xl:rounded-2xl bg-zinc-900 border border-zinc-700 font-normal text-xs sm:text-sm lg:text-base 2xl:text-lg transition-all duration-300 shadow-xl hover:-translate-y-0.5 hover:scale-[1.01] active:scale-[0.99] cursor-pointer whitespace-nowrap"
-                >
-                  <span className="absolute inset-0 bg-white -translate-x-[102%] opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500 ease-out pointer-events-none" />
-                  <span className="relative z-10 flex items-center gap-2 2xl:gap-3 text-white group-hover:text-black transition-colors duration-300">
-                    <span>Start Resume Analysis</span>
-                    <span className="inline-flex items-center group-hover:animate-bounce">
-                      <ArrowRight size={18} className="shrink-0 transition-transform duration-300 group-hover:rotate-90" />
-                    </span>
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onUseSample}
-                  disabled={isLoading}
-                  className="flex-1 inline-flex items-center justify-center gap-2 2xl:gap-3 px-4 sm:px-5 lg:px-6 2xl:px-8 py-2.5 sm:py-3 lg:py-3.5 2xl:py-4 rounded-lg 2xl:rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-normal text-xs sm:text-sm lg:text-base 2xl:text-lg transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.01] active:scale-[0.99] cursor-pointer whitespace-nowrap"
-                >
-                  <PlayCircle size={18} className="text-zinc-400 shrink-0" />
-                  <span>Try Sample Resume Demo</span>
-                </button>
-              </div>
-            </ScrollReveal>
-          </div>
-
-          <div className="lg:col-span-5 flex justify-center 2xl:justify-end items-center w-full 2xl:pr-4">
-            <ScrollReveal direction="scale" delay={180} className="w-full flex justify-center 2xl:justify-end">
-              <FanCards />
-            </ScrollReveal>
-          </div>
-        </div>
-      </section>
-
-      <section id="analyze-cv" className="min-h-[calc(100vh-4rem)] flex flex-col justify-center w-full max-w-[96vw] lg:max-w-[92vw] 2xl:max-w-[92vw] mx-auto py-[4vh] sm:py-[5vh] items-start text-left">
-        <ScrollReveal direction="up" delay={0} className="w-full mb-3 sm:mb-4 2xl:mb-6">
-          <div className="text-left w-full">
-            <h2 className="text-xl sm:text-2xl lg:text-3xl 2xl:text-4xl font-normal text-white mb-1.5 2xl:mb-2 text-left">Upload Your Resume Document</h2>
-            <p className="text-xs sm:text-sm lg:text-base 2xl:text-lg text-zinc-400 text-left">
-              Select a PDF, DOCX, or TXT file (Max 5MB) for instant AI analysis.
+            <p className="animate-hero-enter stagger-2 text-base sm:text-lg 2xl:text-xl text-ink-muted leading-[1.6] max-w-[54ch] mb-8">
+              Upload your resume to receive a structured diagnostic: realistic role fit, verifiable strengths, missing industry keywords, and specific line-level fixes.
             </p>
-          </div>
-        </ScrollReveal>
 
-        <ScrollReveal direction="scale" delay={120} className="w-full">
-          <div
-            className={`relative w-full border-2 border-dashed rounded-2xl p-6 sm:p-8 lg:p-10 2xl:p-14 text-left bg-zinc-950/90 backdrop-blur-md cursor-pointer transition-all duration-500 ease-out ${isDragging
-              ? 'border-white bg-zinc-900 shadow-2xl scale-[1.01]'
-              : 'border-zinc-800 hover:border-zinc-500 hover:bg-zinc-900/60 hover:-translate-y-1 hover:shadow-2xl'
-              }`}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              accept=".pdf,.docx,.txt"
-              className="hidden"
-            />
-
-            <div className="w-11 h-11 2xl:w-14 2xl:h-14 mb-3.5 2xl:mb-5 rounded-full bg-zinc-900 border border-zinc-700 flex items-center justify-center text-white transition-all duration-300 group-hover:scale-110 group-hover:bg-zinc-800">
-              <UploadCloud size={22} className="2xl:hidden" />
-              <UploadCloud size={26} className="hidden 2xl:block" />
-            </div>
-
-            <h3 className="text-lg sm:text-xl lg:text-2xl 2xl:text-3xl font-normal text-white mb-1 text-left">Drag & Drop Your Resume File Here</h3>
-            <p className="text-xs sm:text-sm lg:text-base 2xl:text-lg text-zinc-400 mb-4 2xl:mb-6 text-left">Or click the button below to browse files from your computer</p>
-
-            <button
-              type="button"
-              className="inline-flex items-center gap-2 px-5 py-2.5 2xl:px-7 2xl:py-3.5 rounded-lg 2xl:rounded-xl bg-white text-black hover:bg-zinc-200 font-normal text-xs sm:text-sm lg:text-base 2xl:text-lg transition-all duration-300 shadow-md hover:-translate-y-0.5 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                fileInputRef.current?.click();
-              }}
-            >
-              Select Resume File
-            </button>
-
-            <div className="flex flex-wrap items-center gap-4 2xl:gap-8 mt-4.5 2xl:mt-6 text-xs 2xl:text-sm text-zinc-500 font-normal text-left">
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck size={15} className="text-zinc-400" /> PDF, DOCX, TXT Formats
-              </span>
-              <span className="flex items-center gap-1.5">
-                <Zap size={15} className="text-zinc-400" /> Maximum 5 MB
-              </span>
+            <div className="animate-hero-enter stagger-3 w-full border-t border-rule divide-y divide-rule text-sm">
+              <div className="py-3 flex items-baseline justify-between gap-4">
+                <span className="font-medium text-ink">Role suitability</span>
+                <span className="text-ink-muted text-right">Matched titles & seniority calibration</span>
+              </div>
+              <div className="py-3 flex items-baseline justify-between gap-4">
+                <span className="font-medium text-ink">Skill matrix</span>
+                <span className="text-ink-muted text-right">Demonstrated strengths vs. critical gaps</span>
+              </div>
+              <div className="py-3 flex items-baseline justify-between gap-4">
+                <span className="font-medium text-ink">Action plan</span>
+                <span className="text-ink-muted text-right">Targeted rewrites per resume section</span>
+              </div>
             </div>
           </div>
-        </ScrollReveal>
 
-        <div
-          className={`grid w-full ${selectedFile && !isRemoving
-              ? 'grid-rows-[1fr] opacity-100 mt-3.5 2xl:mt-5 animate-layout-spring-push'
-              : 'grid-rows-[0fr] opacity-0 mt-0 pointer-events-none animate-layout-spring-pull'
-            }`}
-        >
-          <div className="overflow-hidden min-h-0 p-2 -m-2">
-            {selectedFile && (
+          <div className="animate-hero-enter stagger-4 lg:col-span-6 w-full">
+            <div className="bg-surface border border-rule rounded-xl p-6 sm:p-7 xl:p-8 2xl:p-9 shadow-[0_1px_2px_rgba(17,19,24,0.04),0_12px_28px_rgba(17,19,24,0.04)]">
+              <div className="flex items-baseline justify-between gap-4 mb-4">
+                <h2 className="text-base font-semibold text-ink">
+                  Upload resume
+                </h2>
+                <span className="text-xs text-ink-subtle tabular-nums">
+                  PDF, DOCX, or TXT · Max 5 MB
+                </span>
+              </div>
+
               <div
-                key={selectedFile.name + '-' + selectedFile.lastModified}
-                className={`${isRemoving ? 'animate-file-remove' : 'animate-file-insert'
-                  } flex items-center justify-between p-4 2xl:p-5 bg-zinc-900 border border-zinc-700 rounded-xl shadow-xl w-full transition-all duration-300`}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    fileInputRef.current?.click();
+                  }
+                }}
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                onClick={() => fileInputRef.current?.click()}
+                className={`rounded-lg border border-dashed p-7 sm:p-8 text-center cursor-pointer transition-[border-color,background-color,transform] duration-200 ease-[var(--ease-out)] ${
+                  isDragging
+                    ? 'border-accent bg-accent-soft/60 scale-[1.01]'
+                    : 'border-rule-strong bg-canvas/50 hover:border-ink-muted hover:bg-canvas'
+                }`}
               >
-                <div className="flex items-center gap-3.5 z-10">
-                  <div className="w-11 h-11 2xl:w-13 2xl:h-13 rounded-lg bg-zinc-800 text-white flex items-center justify-center border border-zinc-700 animate-scale-up shadow-sm">
-                    <FileText size={20} className="2xl:hidden text-zinc-200" />
-                    <FileText size={24} className="hidden 2xl:block text-zinc-200" />
-                  </div>
-                  <div className="text-left">
-                    <div className="font-normal text-white text-xs sm:text-sm lg:text-base 2xl:text-lg break-all">
-                      {selectedFile.name}
-                    </div>
-                    <div className="text-xs 2xl:text-sm text-zinc-400 mt-0.5">{formatFileSize(selectedFile.size)}</div>
-                  </div>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  accept=".pdf,.docx,.txt"
+                  className="hidden"
+                />
+
+                <div
+                  className={`w-10 h-10 mx-auto mb-3 rounded-lg bg-surface border border-rule flex items-center justify-center transition-[color,border-color,transform] duration-200 ease-[var(--ease-out)] ${
+                    isDragging ? 'text-accent border-accent/40 -translate-y-0.5' : 'text-ink'
+                  }`}
+                >
+                  <Upload size={18} />
                 </div>
 
+                <p className="text-sm font-medium text-ink mb-1">
+                  Drop your resume here, or browse files
+                </p>
+                <p className="text-xs text-ink-muted">
+                  Processed in-session and never stored permanently.
+                </p>
+              </div>
+
+              {selectedFile && (
+                <div
+                  key={`${selectedFile.name}-${selectedFile.lastModified}`}
+                  className="enter-panel mt-4 flex items-center justify-between gap-3 px-3.5 py-3 rounded-lg bg-accent-soft/50 border border-accent/20"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-md bg-surface border border-rule flex items-center justify-center text-accent shrink-0">
+                      <FileText size={16} />
+                    </div>
+                    <div className="min-w-0 text-left">
+                      <div className="text-sm font-medium text-ink truncate">
+                        {selectedFile.name}
+                      </div>
+                      <div className="text-xs text-ink-muted tabular-nums">
+                        {formatFileSize(selectedFile.size)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleRemoveFile}
+                    aria-label="Remove selected file"
+                    className="btn-tactile p-1.5 rounded-md text-ink-muted hover:text-ink hover:bg-surface cursor-pointer shrink-0"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              )}
+
+              {activeError && (
+                <div
+                  role="alert"
+                  className="enter-panel mt-4 flex items-start gap-2.5 px-3.5 py-3 rounded-lg bg-red-50 border border-red-200 text-red-900 text-sm leading-[1.5]"
+                >
+                  <AlertCircle size={16} className="text-red-700 shrink-0 mt-0.5" />
+                  <span>{activeError}</span>
+                </div>
+              )}
+
+              <div className="mt-5 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <button
                   type="button"
-                  className="z-10 p-1.5 2xl:p-2.5 text-zinc-400 hover:text-white hover:bg-zinc-800 rounded-full transition-all duration-200 hover:rotate-90 cursor-pointer disabled:opacity-50"
-                  onClick={handleRemoveFile}
-                  disabled={isRemoving}
-                  title="Remove file"
+                  disabled={!selectedFile || isLoading}
+                  onClick={handleStartAnalysis}
+                  className={`btn-tactile flex-1 px-4 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap ${
+                    selectedFile && !isLoading
+                      ? 'bg-accent text-white hover:bg-blue-900 cursor-pointer'
+                      : 'bg-rule text-ink-subtle cursor-not-allowed'
+                  }`}
                 >
-                  <X size={17} className="2xl:hidden" />
-                  <X size={20} className="hidden 2xl:block" />
+                  {isLoading ? 'Analyzing resume…' : 'Analyze resume'}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isLoading}
+                  onClick={onUseSample}
+                  className="btn-tactile px-4 py-2.5 rounded-lg border border-rule-strong bg-surface text-ink hover:bg-canvas text-sm font-medium cursor-pointer whitespace-nowrap"
+                >
+                  Use sample resume
                 </button>
               </div>
-            )}
+            </div>
           </div>
         </div>
-
-        {(validationError || errorMessage) && (
-          <ScrollReveal direction="up" delay={80} className="w-full">
-            <div className="flex items-start gap-2.5 2xl:gap-3.5 p-4 2xl:p-5 bg-zinc-900 border border-zinc-700 rounded-xl text-zinc-200 text-xs sm:text-sm 2xl:text-base w-full mt-3.5 2xl:mt-5 text-left">
-              <AlertCircle size={18} className="text-zinc-400 shrink-0 mt-0.5" />
-              <div>{validationError || errorMessage}</div>
-            </div>
-          </ScrollReveal>
-        )}
-
-        <ScrollReveal direction="up" delay={180} className="w-full max-w-lg lg:max-w-xl 2xl:max-w-2xl">
-          <div className="flex flex-row items-center gap-3.5 2xl:gap-5 pt-4.5 2xl:pt-6 w-full transition-all duration-500 ease-[cubic-bezier(0.34,1.45,0.64,1)]">
-            <button
-              type="button"
-              className={`relative overflow-hidden flex-1 inline-flex items-center justify-center gap-2 2xl:gap-3 px-4 sm:px-5 lg:px-6 2xl:px-8 py-2.5 sm:py-3 lg:py-3.5 2xl:py-4 rounded-lg 2xl:rounded-2xl border font-normal text-xs sm:text-sm lg:text-base 2xl:text-lg transition-all duration-300 ${selectedFile && !isLoading
-                  ? 'group bg-zinc-900 border-zinc-700 text-white shadow-xl hover:-translate-y-0.5 hover:scale-[1.01] active:scale-[0.99] cursor-pointer'
-                  : 'bg-zinc-900/40 border-zinc-800 text-zinc-500 opacity-50 cursor-not-allowed'
-                }`}
-              disabled={!selectedFile || isLoading}
-              onClick={handleStartAnalysis}
-              title={!selectedFile ? 'Please select or upload a resume file first' : undefined}
-            >
-              {selectedFile && !isLoading && (
-                <span className="absolute inset-0 bg-white -translate-x-[102%] opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-500 ease-out pointer-events-none" />
-              )}
-              <span
-                className={`relative z-10 flex items-center gap-2 2xl:gap-3 ${selectedFile && !isLoading
-                    ? 'text-white group-hover:text-black transition-colors duration-300'
-                    : 'text-zinc-500'
-                  }`}
-              >
-                <Zap size={18} />
-                <span>{isLoading ? 'Analyzing Resume...' : 'Start AI Resume Analysis'}</span>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="flex-1 inline-flex items-center justify-center gap-2 2xl:gap-3 px-4 sm:px-5 lg:px-6 2xl:px-8 py-2.5 sm:py-3 lg:py-3.5 2xl:py-4 rounded-lg 2xl:rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white font-normal text-xs sm:text-sm lg:text-base 2xl:text-lg transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
-              onClick={onUseSample}
-              disabled={isLoading}
-            >
-              <PlayCircle size={18} className="text-zinc-400 shrink-0" />
-              <span>Use Sample Resume</span>
-            </button>
-          </div>
-        </ScrollReveal>
       </section>
 
       <FaqSection />

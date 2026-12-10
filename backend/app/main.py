@@ -8,7 +8,7 @@ from app.services.resume_analyzer import analyze_resume_text
 
 app = FastAPI(
     title="Resume Analyzer API",
-    description="API for resume extraction and career consultation using Ollama Qwen 2.5",
+    description="API for resume extraction and career consultation using Groq (openai/gpt-oss-120b)",
     version="1.0.0"
 )
 

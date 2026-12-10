@@ -14,26 +14,26 @@ export const FanCards: React.FC = () => {
                 <div className="p-1.5 rounded-lg bg-zinc-900 text-white border border-zinc-800">
                   <CheckCircle2 size={16} />
                 </div>
-                <span className="text-[11px] sm:text-xs font-normal text-zinc-400 uppercase tracking-wider">ATS Score</span>
+                <span className="text-xs font-medium text-zinc-400 uppercase tracking-[0.05em] whitespace-nowrap">ATS Score</span>
               </div>
-              <span className="px-2 py-0.5 rounded-full bg-white text-black text-[11px] sm:text-xs font-normal border border-zinc-200">
+              <span className="px-2 py-0.5 rounded-full bg-white text-black text-xs font-semibold border border-zinc-200 tabular-nums whitespace-nowrap text-trim">
                 92% Excellent
               </span>
             </div>
 
             <div className="space-y-1.5 mb-3">
-              <div className="text-xs sm:text-sm font-normal text-white">Structure & Formatting</div>
+              <div className="text-sm font-semibold text-white leading-[1.3]">Structure & Formatting</div>
               <div className="w-full bg-zinc-900 rounded-full h-1.5 overflow-hidden border border-zinc-800">
                 <div className="bg-white h-full rounded-full w-[92%]"></div>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-1 text-[10px] sm:text-[11px]">
-              <span className="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800 flex items-center gap-1">
+            <div className="flex flex-wrap gap-1.5 text-xs">
+              <span className="px-2 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800 flex items-center gap-1 whitespace-nowrap">
                 <ShieldCheck size={11} className="text-zinc-400" /> Standard Fonts
               </span>
-              <span className="px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800">No Tables</span>
-              <span className="px-1.5 py-0.5 rounded bg-zinc-900 text-white border border-zinc-700 font-normal">Parse Ready</span>
+              <span className="px-2 py-0.5 rounded bg-zinc-900 text-zinc-300 border border-zinc-800 whitespace-nowrap">No Tables</span>
+              <span className="px-2 py-0.5 rounded bg-zinc-900 text-white border border-zinc-700 font-medium whitespace-nowrap">Parse Ready</span>
             </div>
           </div>
         </div>
@@ -45,21 +45,21 @@ export const FanCards: React.FC = () => {
                 <div className="p-1.5 rounded-lg bg-zinc-800 text-white border border-zinc-700">
                   <Target size={16} />
                 </div>
-                <span className="text-[11px] sm:text-xs font-normal text-zinc-400 uppercase tracking-wider">Role Fit</span>
+                <span className="text-xs font-medium text-zinc-400 uppercase tracking-[0.05em] whitespace-nowrap">Role Fit</span>
               </div>
-              <div className="flex items-center gap-1 text-[11px] sm:text-xs text-white font-normal bg-zinc-800 px-2 py-0.5 rounded-full border border-zinc-700">
+              <div className="flex items-center gap-1 text-xs text-white font-medium bg-zinc-800 px-2 py-0.5 rounded-full border border-zinc-700 whitespace-nowrap">
                 <Zap size={12} className="text-white fill-white" /> High Match
               </div>
             </div>
 
-            <div className="text-xs sm:text-sm font-normal text-white mb-1">Senior Fullstack Strategist</div>
-            <p className="text-[11px] sm:text-xs text-zinc-400 mb-3 line-clamp-2">
+            <div className="text-sm font-semibold text-white leading-[1.3] mb-1">Senior Fullstack Strategist</div>
+            <p className="text-xs text-zinc-400 leading-[1.5] mb-3 line-clamp-2 text-pretty">
               Quantitative impact metrics found across 4 recent positions.
             </p>
 
-            <div className="p-2 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-between">
-              <span className="text-[11px] font-normal text-zinc-400">Est. Target Salary</span>
-              <span className="text-[11px] font-normal text-white flex items-center gap-1">
+            <div className="p-2 rounded-xl bg-zinc-950 border border-zinc-800 flex items-center justify-between gap-2">
+              <span className="text-xs text-zinc-400">Est. Target Salary</span>
+              <span className="text-xs font-semibold text-white flex items-center gap-1 tabular-nums whitespace-nowrap">
                 <TrendingUp size={12} /> +25% Potential
               </span>
             </div>
@@ -73,24 +73,24 @@ export const FanCards: React.FC = () => {
                 <div className="p-1.5 rounded-lg bg-zinc-900 text-white border border-zinc-800">
                   <Award size={16} />
                 </div>
-                <span className="text-[11px] sm:text-xs font-normal text-zinc-400 uppercase tracking-wider">AI Recommendation</span>
+                <span className="text-xs font-medium text-zinc-400 uppercase tracking-[0.05em] whitespace-nowrap">AI Recommendation</span>
               </div>
             </div>
 
-            <div className="text-xs sm:text-sm font-normal text-white mb-1.5">Skill Gap Optimizer</div>
-            <div className="space-y-1 mb-2.5 text-[11px] sm:text-xs text-zinc-300">
-              <div className="flex items-center justify-between">
+            <div className="text-sm font-semibold text-white leading-[1.3] mb-1.5">Skill Gap Optimizer</div>
+            <div className="space-y-1 mb-2.5 text-xs text-zinc-300">
+              <div className="flex items-center justify-between gap-2">
                 <span>System Architecture</span>
-                <span className="text-white font-normal">✓ Strong</span>
+                <span className="text-white font-medium whitespace-nowrap">✓ Strong</span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <span>Cloud Native / K8s</span>
-                <span className="text-zinc-400 font-normal">+ Add Keyword</span>
+                <span className="text-zinc-400 font-medium whitespace-nowrap">+ Add Keyword</span>
               </div>
             </div>
 
-            <div className="text-[10px] sm:text-[11px] text-zinc-300 bg-zinc-900 px-2 py-1 rounded-lg border border-zinc-800 font-normal flex items-center gap-1.5">
-              <Zap size={11} className="shrink-0 text-white" />
+            <div className="text-xs text-zinc-300 bg-zinc-900 px-2.5 py-1 rounded-lg border border-zinc-800 flex items-center gap-1.5">
+              <Zap size={12} className="shrink-0 text-white" />
               <span>Keyword recommendations updated</span>
             </div>
           </div>

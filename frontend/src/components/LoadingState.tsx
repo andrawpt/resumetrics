@@ -1,76 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Cpu } from 'lucide-react';
-
-interface AnimatedCheckmarkProps {
-  isDone: boolean;
-  isActive: boolean;
-}
-
-const AnimatedCheckmark: React.FC<AnimatedCheckmarkProps> = ({ isDone, isActive }) => {
-  const [isSpinningDone, setIsSpinningDone] = useState(false);
-
-  useEffect(() => {
-    if (isDone) {
-      const timer = setTimeout(() => {
-        setIsSpinningDone(true);
-      }, 450);
-      return () => clearTimeout(timer);
-    } else {
-      setIsSpinningDone(false);
-    }
-  }, [isDone]);
-
-  const shouldSpin = isActive || (isDone && !isSpinningDone);
-
-  return (
-    <div className="relative w-5 h-5 flex items-center justify-center shrink-0">
-      <svg
-        className={`w-5 h-5 text-white overflow-visible transition-all duration-300 ${
-          isDone && isSpinningDone
-            ? 'animate-checkmark-pop drop-shadow-[0_0_6px_rgba(255,255,255,0.4)]'
-            : shouldSpin
-            ? 'animate-spin'
-            : ''
-        }`}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle
-          cx="12"
-          cy="12"
-          r="9"
-          className="text-zinc-800"
-          strokeWidth="2"
-        />
-
-        <circle
-          cx="12"
-          cy="12"
-          r="9"
-          className={`transition-all duration-500 ease-out ${
-            isDone ? 'text-white' : isActive ? 'text-zinc-200' : 'text-transparent'
-          }`}
-          style={{
-            transformOrigin: 'center',
-            strokeDasharray: 57,
-            strokeDashoffset: isDone ? 0 : isActive ? 38 : 57,
-          }}
-        />
-
-        {isDone && isSpinningDone && (
-          <path
-            d="M7.5 12l3.2 3.2L16.5 8.5"
-            className="animate-draw-check text-white"
-          />
-        )}
-      </svg>
-    </div>
-  );
-};
+import { Check, Loader2 } from 'lucide-react';
 
 interface LoadingStateProps {
   isApiDone?: boolean;
@@ -83,26 +12,19 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
 }) => {
   const [activeStep, setActiveStep] = useState(0);
   const [isAllDone, setIsAllDone] = useState(false);
-  const [isExiting, setIsExiting] = useState(false);
-  const [isMainSpinningDone, setIsMainSpinningDone] = useState(false);
 
   const steps = [
-    'Reading & extracting resume text content...',
-    'Performing Reality Check on experience level & work history...',
-    'Calculating ATS Match Score & job role recommendations...',
-    'Identifying skill gaps & generating actionable roadmap...',
+    'Extracting text and structure from your resume…',
+    'Calibrating experience level and work history…',
+    'Scoring ATS readiness and role matches…',
+    'Identifying skill gaps and writing action items…',
   ];
 
   useEffect(() => {
     if (isApiDone) return;
 
     const timer = setInterval(() => {
-      setActiveStep((prev) => {
-        if (prev < steps.length - 1) {
-          return prev + 1;
-        }
-        return prev;
-      });
+      setActiveStep((prev) => (prev < steps.length - 1 ? prev + 1 : prev));
     }, 2200);
 
     return () => clearInterval(timer);
@@ -115,125 +37,94 @@ export const LoadingState: React.FC<LoadingStateProps> = ({
       setActiveStep((prev) => {
         if (prev < steps.length) {
           return prev + 1;
-        } else {
-          clearInterval(stepTimer);
-          setIsAllDone(true);
-          return prev;
         }
+        clearInterval(stepTimer);
+        setIsAllDone(true);
+        return prev;
       });
-    }, 480);
+    }, 350);
 
     return () => clearInterval(stepTimer);
   }, [isApiDone, steps.length]);
 
   useEffect(() => {
-    if (isAllDone) {
-      const timer = setTimeout(() => {
-        setIsMainSpinningDone(true);
-      }, 600);
-      return () => clearTimeout(timer);
-    } else {
-      setIsMainSpinningDone(false);
-    }
-  }, [isAllDone]);
-
-  useEffect(() => {
-    if (!isAllDone || !isMainSpinningDone) return;
-
-    const exitTimer = setTimeout(() => {
-      setIsExiting(true);
-    }, 900);
+    if (!isAllDone) return;
 
     const finishTimer = setTimeout(() => {
       onComplete?.();
-    }, 1250);
+    }, 700);
 
-    return () => {
-      clearTimeout(exitTimer);
-      clearTimeout(finishTimer);
-    };
-  }, [isAllDone, isMainSpinningDone, onComplete]);
+    return () => clearTimeout(finishTimer);
+  }, [isAllDone, onComplete]);
+
+  const progressFraction = isAllDone ? 1 : Math.min((activeStep + 0.35) / steps.length, 0.92);
 
   return (
-    <div
-      className={`max-w-xl mx-auto w-full p-8 text-center bg-zinc-950/80 backdrop-blur-xl border border-zinc-800 rounded-2xl shadow-2xl font-normal transition-all duration-300 ${
-        isExiting ? 'animate-fade-out' : 'animate-scale-up'
-      }`}
-    >
-      <div className="w-24 h-24 mx-auto mb-8 relative flex items-center justify-center transition-all duration-500">
-        <svg
-          className={`w-24 h-24 text-white overflow-visible transition-all duration-500 ${
-            isAllDone && isMainSpinningDone
-              ? 'drop-shadow-[0_0_20px_rgba(255,255,255,0.6)] animate-checkmark-pop'
-              : !isMainSpinningDone
-              ? 'animate-spin'
-              : ''
-          }`}
-          viewBox="0 0 96 96"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <circle cx="48" cy="48" r="40" className="text-zinc-800" strokeWidth="3" />
+    <div className="max-w-lg xl:max-w-xl mx-auto w-full px-4 sm:px-0 py-12">
+      <div className="enter-panel bg-surface border border-rule rounded-xl p-6 sm:p-8 shadow-[0_1px_2px_rgba(17,19,24,0.04),0_12px_28px_rgba(17,19,24,0.04)]">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-9 h-9 rounded-lg bg-accent-soft text-accent flex items-center justify-center shrink-0 transition-colors duration-200">
+            {isAllDone ? (
+              <Check size={18} strokeWidth={2.5} />
+            ) : (
+              <Loader2 size={18} className="animate-spin" />
+            )}
+          </div>
+          <div>
+            <h2 className="font-display text-2xl font-medium tracking-[-0.015em] leading-[1.2] text-ink">
+              {isAllDone ? 'Dossier ready' : 'Analyzing your resume…'}
+            </h2>
+            <p className="text-xs text-ink-muted">
+              {isAllDone
+                ? 'All four evaluation checks complete.'
+                : 'Running ATS and career evaluation…'}
+            </p>
+          </div>
+        </div>
 
-          <circle
-            cx="48"
-            cy="48"
-            r="40"
-            className="text-white transition-all duration-600 ease-out"
-            style={{
-              transformOrigin: 'center',
-              strokeDasharray: 251,
-              strokeDashoffset: isAllDone ? 0 : 170,
-            }}
+        <div className="h-1 w-full bg-canvas rounded-full overflow-hidden mb-5">
+          <div
+            className="h-full w-full bg-accent origin-left transition-transform duration-280 ease-[var(--ease-out)]"
+            style={{ transform: `scaleX(${progressFraction})` }}
           />
+        </div>
 
-          {isAllDone && isMainSpinningDone && (
-            <path
-              d="M28 48l14 14 26-26"
-              className="animate-draw-main-check text-white"
-              strokeWidth="5"
-            />
-          )}
-        </svg>
+        <ol className="border-t border-rule divide-y divide-rule">
+          {steps.map((step, idx) => {
+            const isDone = idx < activeStep;
+            const isActive = idx === activeStep && !isAllDone;
 
-        {!isAllDone && (
-          <Cpu className="text-white absolute z-10 animate-pulse transition-opacity duration-300" size={36} />
-        )}
-      </div>
-
-      <h3 className="text-2xl font-normal text-white mb-2 transition-all duration-300">
-        {isAllDone ? 'Analysis Complete!' : 'AI Model Is Working...'}
-      </h3>
-      <p className="text-sm text-zinc-400 mb-8 font-normal transition-all duration-300">
-        {isAllDone
-          ? 'All 4 modules processed. Preparing your report...'
-          : 'The system is analyzing your resume using Ollama Qwen 2.5.'}
-      </p>
-
-      <div className="flex flex-col gap-3.5 text-left bg-zinc-900/90 p-5 rounded-xl border border-zinc-800/80 shadow-inner">
-        {steps.map((step, idx) => {
-          const isDone = idx < activeStep;
-          const isActive = idx === activeStep && !isAllDone;
-
-          return (
-            <div
-              key={idx}
-              className={`flex items-center gap-3.5 text-sm transition-all duration-300 ${
-                isDone
-                  ? 'text-white font-normal'
-                  : isActive
-                  ? 'text-zinc-100 font-normal'
-                  : 'text-zinc-600 font-normal'
-              }`}
-            >
-              <AnimatedCheckmark isDone={isDone} isActive={isActive} />
-              <span>{step}</span>
-            </div>
-          );
-        })}
+            return (
+              <li
+                key={idx}
+                className="py-3.5 flex items-center gap-3 text-sm leading-[1.4]"
+              >
+                <span
+                  className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-semibold tabular-nums shrink-0 transition-[background-color,border-color,color,transform] duration-200 ease-[var(--ease-out)] ${
+                    isDone
+                      ? 'bg-accent text-white scale-100'
+                      : isActive
+                      ? 'border-2 border-accent text-accent scale-105'
+                      : 'border border-rule-strong text-ink-subtle scale-100'
+                  }`}
+                >
+                  {isDone ? <Check size={12} strokeWidth={2.5} /> : idx + 1}
+                </span>
+                <span
+                  className={`transition-colors duration-200 ${
+                    isDone
+                      ? 'text-ink font-medium'
+                      : isActive
+                      ? 'text-ink font-medium'
+                      : 'text-ink-subtle'
+                  }`}
+                >
+                  {step}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </div>
   );
