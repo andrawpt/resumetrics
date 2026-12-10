@@ -9,6 +9,27 @@ export interface CandidateProfile {
   summary: string;
 }
 
+export interface ContactLinks {
+  email?: string | null;
+  linkedin?: string | null;
+  github?: string | null;
+  portfolio?: string | null;
+  other_links?: string[];
+}
+
+export interface AtsCheck {
+  label: string;
+  passed: boolean;
+  note: string;
+}
+
+export interface BulletRewrite {
+  section: string;
+  original: string;
+  improved: string;
+  reason: string;
+}
+
 export interface JobRecommendation {
   role: string;
   seniority_level: string;
@@ -30,10 +51,13 @@ export interface ActionableImprovement {
 export interface ResumeAnalysisData {
   profile_classification: ProfileClassification;
   candidate_profile: CandidateProfile;
+  contact_links?: ContactLinks;
+  ats_checks?: AtsCheck[];
   strengths: string[];
   job_recommendations: JobRecommendation[];
   keyword_and_skill_gap: KeywordAndSkillGap;
   actionable_improvements: ActionableImprovement[];
+  bullet_rewrites?: BulletRewrite[];
 }
 
 export interface AnalyzeResponse {
@@ -41,4 +65,3 @@ export interface AnalyzeResponse {
   filename: string;
   data: ResumeAnalysisData;
 }
-

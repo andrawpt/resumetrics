@@ -4,9 +4,15 @@ import {
   Check,
   Copy,
   RotateCcw,
-  FileText,
   AlertTriangle,
   CheckCircle2,
+  Mail,
+  Briefcase,
+  Code2,
+  Globe,
+  ExternalLink,
+  Printer,
+  ArrowRight,
 } from 'lucide-react';
 
 interface AnalysisDashboardProps {
@@ -15,20 +21,34 @@ interface AnalysisDashboardProps {
   onReset: () => void;
 }
 
+function normalizeUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.toLowerCase().startsWith('javascript:')) return null;
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
 export const AnalysisDashboard: React.FC<AnalysisDashboardProps> = ({
   filename,
   data,
   onReset,
 }) => {
   const [copied, setCopied] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedRewriteIdx, setCopiedRewriteIdx] = useState<number | null>(null);
 
   const {
     profile_classification,
     candidate_profile,
+    contact_links,
+    ats_checks = [],
     strengths,
     job_recommendations,
     keyword_and_skill_gap,
     actionable_improvements,
+    bullet_rewrites = [],
   } = data;
 
   const handleCopySummary = () => {
@@ -39,18 +59,38 @@ export const AnalysisDashboard: React.FC<AnalysisDashboardProps> = ({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleCopyEmail = (email: string) => {
+    navigator.clipboard.writeText(email);
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2000);
+  };
+
+  const handleCopyRewrite = (text: string, idx: number) => {
+    navigator.clipboard.writeText(text);
+    setCopiedRewriteIdx(idx);
+    setTimeout(() => setCopiedRewriteIdx(null), 2000);
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
+  const linkedinUrl = contact_links?.linkedin ? normalizeUrl(contact_links.linkedin) : null;
+  const githubUrl = contact_links?.github ? normalizeUrl(contact_links.github) : null;
+  const portfolioUrl = contact_links?.portfolio ? normalizeUrl(contact_links.portfolio) : null;
+  const otherLinks = (contact_links?.other_links ?? [])
+    .map((link) => ({ raw: link, href: normalizeUrl(link) }))
+    .filter((item): item is { raw: string; href: string } => Boolean(item.href));
+
+  const hasAnyContact = Boolean(
+    contact_links?.email || linkedinUrl || githubUrl || portfolioUrl || otherLinks.length > 0
+  );
+
   return (
     <div className="w-full max-w-[94vw] lg:max-w-[92vw] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex flex-col gap-6 xl:gap-8">
       <header className="animate-dossier-item stagger-1 bg-surface border border-rule rounded-xl p-6 sm:p-8 shadow-[0_1px_2px_rgba(17,19,24,0.04)]">
         <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-5">
           <div className="min-w-0">
-            <div className="inline-flex items-center gap-2 text-xs font-medium text-ink-muted mb-2 break-words">
-              <FileText size={14} className="shrink-0 text-accent" />
-              <span>{filename}</span>
-              <span aria-hidden="true">·</span>
-              <span>{profile_classification.career_stage}</span>
-            </div>
-
             <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-medium tracking-[-0.02em] leading-[1.15] text-ink mb-2">
               {candidate_profile.headline || 'Resume analysis & career dossier'}
             </h1>
@@ -60,9 +100,90 @@ export const AnalysisDashboard: React.FC<AnalysisDashboardProps> = ({
                 {candidate_profile.summary}
               </p>
             )}
+
+            {hasAnyContact && (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {contact_links?.email && (
+                  <button
+                    type="button"
+                    onClick={() => handleCopyEmail(contact_links.email!)}
+                    className="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-canvas border border-rule hover:border-rule-strong text-xs font-medium text-ink cursor-pointer"
+                    title="Copy email address"
+                  >
+                    {copiedEmail ? (
+                      <Check size={13} className="text-accent shrink-0" />
+                    ) : (
+                      <Mail size={13} className="text-ink-muted shrink-0" />
+                    )}
+                    <span>{copiedEmail ? 'Email copied' : contact_links.email}</span>
+                  </button>
+                )}
+
+                {linkedinUrl && (
+                  <a
+                    href={linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-canvas border border-rule hover:border-rule-strong text-xs font-medium text-ink"
+                  >
+                    <Briefcase size={13} className="text-accent shrink-0" />
+                    <span>LinkedIn</span>
+                    <ExternalLink size={11} className="text-ink-subtle shrink-0" />
+                  </a>
+                )}
+
+                {githubUrl && (
+                  <a
+                    href={githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-canvas border border-rule hover:border-rule-strong text-xs font-medium text-ink"
+                  >
+                    <Code2 size={13} className="text-ink shrink-0" />
+                    <span>GitHub</span>
+                    <ExternalLink size={11} className="text-ink-subtle shrink-0" />
+                  </a>
+                )}
+
+                {portfolioUrl && (
+                  <a
+                    href={portfolioUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-canvas border border-rule hover:border-rule-strong text-xs font-medium text-ink"
+                  >
+                    <Globe size={13} className="text-accent shrink-0" />
+                    <span>Portfolio</span>
+                    <ExternalLink size={11} className="text-ink-subtle shrink-0" />
+                  </a>
+                )}
+
+                {otherLinks.map((item, idx) => (
+                  <a
+                    key={idx}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-tactile inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-canvas border border-rule hover:border-rule-strong text-xs font-medium text-ink max-w-[220px] truncate"
+                  >
+                    <ExternalLink size={12} className="text-ink-muted shrink-0" />
+                    <span className="truncate">{item.raw.replace(/^https?:\/\//, '')}</span>
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="no-print flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="btn-tactile inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-rule-strong bg-surface hover:bg-canvas text-ink text-xs sm:text-sm font-medium cursor-pointer whitespace-nowrap"
+            >
+              <Printer size={14} />
+              <span>Print / PDF</span>
+            </button>
+
             <button
               type="button"
               onClick={handleCopySummary}
@@ -83,6 +204,35 @@ export const AnalysisDashboard: React.FC<AnalysisDashboardProps> = ({
           </div>
         </div>
       </header>
+
+      {ats_checks.length > 0 && (
+        <section className="animate-dossier-item stagger-2 bg-surface border border-rule rounded-xl p-6 sm:p-7">
+          <h2 className="font-display text-xl sm:text-2xl font-medium tracking-[-0.015em] leading-[1.2] text-ink mb-4">
+            ATS readiness checks
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            {ats_checks.map((check, idx) => (
+              <div
+                key={idx}
+                className="p-4 rounded-lg bg-canvas/70 border border-rule flex flex-col gap-1.5"
+              >
+                <div className="flex items-center gap-2 text-xs font-semibold text-ink">
+                  {check.passed ? (
+                    <CheckCircle2 size={15} className="text-emerald-700 shrink-0" />
+                  ) : (
+                    <AlertTriangle size={15} className="text-amber-700 shrink-0" />
+                  )}
+                  <span>{check.label}</span>
+                </div>
+                <p className="text-xs text-ink-muted leading-[1.5]">
+                  {check.note}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="animate-dossier-item stagger-2 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <section className="lg:col-span-7 bg-surface border border-rule rounded-xl p-6 sm:p-7">
@@ -172,7 +322,58 @@ export const AnalysisDashboard: React.FC<AnalysisDashboardProps> = ({
         </div>
       </section>
 
-      <section className="animate-dossier-item stagger-4 bg-surface border border-rule rounded-xl p-6 sm:p-7">
+      {bullet_rewrites.length > 0 && (
+        <section className="animate-dossier-item stagger-4 bg-surface border border-rule rounded-xl p-6 sm:p-7">
+          <h2 className="font-display text-xl sm:text-2xl font-medium tracking-[-0.015em] leading-[1.2] text-ink mb-5">
+            Suggested bullet rewrites
+          </h2>
+
+          <div className="divide-y divide-rule">
+            {bullet_rewrites.map((item, idx) => (
+              <div key={idx} className="py-5 first:pt-0 last:pb-0 flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="inline-block text-xs font-semibold px-2.5 py-1 rounded-md bg-canvas border border-rule text-ink">
+                    {item.section}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => handleCopyRewrite(item.improved, idx)}
+                    className="no-print btn-tactile inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-rule bg-surface hover:bg-canvas text-xs font-medium text-ink cursor-pointer whitespace-nowrap"
+                  >
+                    {copiedRewriteIdx === idx ? (
+                      <Check size={12} className="text-accent" />
+                    ) : (
+                      <Copy size={12} className="text-ink-muted" />
+                    )}
+                    <span>{copiedRewriteIdx === idx ? 'Copied' : 'Copy rewrite'}</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-11 gap-3 lg:gap-4 items-stretch">
+                  <div className="lg:col-span-5 p-3.5 rounded-lg bg-canvas/80 border border-rule">
+                    <div className="text-xs font-semibold text-ink-subtle mb-1">Before</div>
+                    <p className="text-sm text-ink-muted leading-[1.55]">{item.original}</p>
+                  </div>
+
+                  <div className="hidden lg:flex lg:col-span-1 items-center justify-center text-ink-subtle">
+                    <ArrowRight size={16} />
+                  </div>
+
+                  <div className="lg:col-span-5 p-3.5 rounded-lg bg-accent-soft/50 border border-accent/20">
+                    <div className="text-xs font-semibold text-accent mb-1">Suggested rewrite</div>
+                    <p className="text-sm text-ink leading-[1.55] font-medium">{item.improved}</p>
+                  </div>
+                </div>
+
+                <p className="text-xs text-ink-muted leading-[1.5]">{item.reason}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="animate-dossier-item stagger-5 bg-surface border border-rule rounded-xl p-6 sm:p-7">
         <h2 className="font-display text-xl sm:text-2xl font-medium tracking-[-0.015em] leading-[1.2] text-ink mb-5">
           Actionable improvements
         </h2>

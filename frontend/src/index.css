@@ -190,3 +190,26 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+    color: #111318 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .animate-dossier-item {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  header,
+  section {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}

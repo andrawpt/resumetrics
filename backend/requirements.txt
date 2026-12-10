@@ -4,5 +4,7 @@ python-multipart
 pydantic
 pypdf
 python-docx
+pymupdf
+httpx
 groq
 python-dotenv

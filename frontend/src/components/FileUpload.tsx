@@ -22,12 +22,12 @@ export const FileUpload: React.FC<FileUploadProps> = ({
 
   const validateAndSetFile = (file: File) => {
     setValidationError(null);
-    const validExtensions = ['.pdf', '.docx', '.txt'];
+    const validExtensions = ['.pdf', '.docx', '.txt', '.png', '.jpg', '.jpeg', '.webp'];
     const fileNameLower = file.name.toLowerCase();
     const isValidExt = validExtensions.some((ext) => fileNameLower.endsWith(ext));
 
     if (!isValidExt) {
-      setValidationError('Unsupported file format. Upload a PDF, DOCX, or TXT file.');
+      setValidationError('Unsupported file format. Upload a PDF, DOCX, TXT, PNG, JPG, or WEBP file.');
       setSelectedFile(null);
       return;
     }
@@ -123,7 +123,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                   Upload resume
                 </h2>
                 <span className="text-xs text-ink-subtle tabular-nums">
-                  PDF, DOCX, or TXT · Max 5 MB
+                  PDF, DOCX, TXT, or Image · Max 5 MB
                 </span>
               </div>
 
@@ -150,7 +150,7 @@ export const FileUpload: React.FC<FileUploadProps> = ({
                   type="file"
                   ref={fileInputRef}
                   onChange={handleFileChange}
-                  accept=".pdf,.docx,.txt"
+                  accept=".pdf,.docx,.txt,.png,.jpg,.jpeg,.webp"
                   className="hidden"
                 />
 

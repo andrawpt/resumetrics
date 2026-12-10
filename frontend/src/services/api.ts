@@ -56,11 +56,40 @@ export const MOCK_SAMPLE_ANALYSIS: AnalyzeResponse = {
     },
     candidate_profile: {
       headline: 'Junior Fullstack & AI Developer | React, Python & FastAPI Enthusiast',
-      summary: 'Candidate has a strong passion for modern web application development and artificial intelligence. Built several portfolio projects using React, TypeScript, and Python FastAPI, with a focus on local LLM integration.',
+      summary: 'Candidate has a strong passion for modern web application development and artificial intelligence. Built several portfolio projects using React, TypeScript, and Python FastAPI, with a focus on LLM integration.',
     },
+    contact_links: {
+      email: 'andra.wikanjaya@example.com',
+      linkedin: 'https://linkedin.com/in/andrawikanjaya',
+      github: 'https://github.com/andrawikanjaya',
+      portfolio: 'https://andrawikanjaya.dev',
+      other_links: [],
+    },
+    ats_checks: [
+      {
+        label: 'Quantified impact',
+        passed: false,
+        note: 'Project descriptions explain tools used, but lack measurable performance or user metrics.',
+      },
+      {
+        label: 'Contact & proof links',
+        passed: true,
+        note: 'Email, LinkedIn, GitHub, and portfolio links are clearly included.',
+      },
+      {
+        label: 'Action-oriented phrasing',
+        passed: true,
+        note: 'Bullets consistently open with strong technical verbs such as Built and Integrated.',
+      },
+      {
+        label: 'Section structure',
+        passed: true,
+        note: 'Standard headings make the document easy for ATS parsers to segment.',
+      },
+    ],
     strengths: [
       'Solid understanding of modern web architecture (React + FastAPI REST API).',
-      'High initiative in building real-world projects integrated with AI / Ollama Qwen.',
+      'High initiative in building real-world projects integrated with LLM APIs.',
       'Clean project structure utilizing TypeScript and modern best practices.',
     ],
     job_recommendations: [
@@ -116,6 +145,20 @@ export const MOCK_SAMPLE_ANALYSIS: AnalyzeResponse = {
         section: 'Experience & Metrics',
         identified_issue: 'Project descriptions lack outcome metrics or specific technical challenges solved.',
         recommended_action: 'Use the STAR format (Situation, Task, Action, Result) and quantify qualitative/quantitative metrics from your projects.',
+      },
+    ],
+    bullet_rewrites: [
+      {
+        section: 'Resumetrics Project',
+        original: 'Built a resume analyzer web app using React and FastAPI.',
+        improved: 'Engineered a fullstack resume diagnostic app with React, TypeScript, and FastAPI, cutting manual CV review time by [X%] with automated ATS scoring.',
+        reason: 'Replaces a generic tool list with engineering ownership and a measurable outcome.',
+      },
+      {
+        section: 'Backend API Integration',
+        original: 'Created endpoints to upload PDF files and process text.',
+        improved: 'Designed a multipart file-ingestion pipeline in FastAPI supporting PDF, DOCX, and OCR image parsing with <[X]s average response time.',
+        reason: 'Highlights specific technical scope, supported formats, and latency target.',
       },
     ],
   },

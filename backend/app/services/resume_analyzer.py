@@ -31,8 +31,20 @@ def analyze_resume_text(resume_text: str, model_name: str = DEFAULT_MODEL_NAME) 
         )
 
         content = completion.choices[0].message.content or ""
-        return json.loads(content)
+        result = json.loads(content)
 
+        if result.get("is_resume") is False:
+            reason = result.get("rejection_reason") or (
+                "The uploaded document does not appear to be a resume or CV. Please upload a valid resume."
+            )
+            raise ValueError(reason)
+
+        result.pop("is_resume", None)
+        result.pop("rejection_reason", None)
+        return result
+
+    except ValueError:
+        raise
     except json.JSONDecodeError as err:
         raise ValueError(f"AI model failed to generate valid JSON format: {err}") from err
     except Exception as err:
